@@ -249,7 +249,7 @@ fn run_length_decode(data: &[u8]) -> Vec<u8> {
             i = end;
         } else {
             if let Some(&b) = data.get(i) {
-                out.extend(std::iter::repeat(b).take(257 - l));
+                out.extend(std::iter::repeat_n(b, 257 - l));
             }
             i += 1;
         }

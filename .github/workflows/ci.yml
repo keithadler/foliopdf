@@ -40,13 +40,14 @@ jobs:
       - run: cargo clippy --workspace --all-targets -- -D warnings
 
   msrv:
-    name: Minimum supported Rust (1.75)
+    name: Minimum supported Rust (1.89)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: dtolnay/rust-toolchain@1.75
+      - uses: dtolnay/rust-toolchain@1.89
       - uses: Swatinem/rust-cache@v2
-      - run: cargo build -p foliopdf
+      # "+1.89" is needed: rust-toolchain.toml would otherwise select stable.
+      - run: cargo +1.89 build -p foliopdf -p foliopdf-cli --locked
 
   wasm:
     name: WebAssembly package

@@ -97,16 +97,16 @@ follow once publishing is set up; the version numbers will match.
 |---|---|---|
 | Load (xref table) | 0.47 ms | 235 MB/s |
 | Load (object streams) | 0.54 ms | 146 MB/s |
-| Load and decrypt AES-256 | 6.8 ms | 13 MB/s |
+| Load and decrypt AES-256 | 1.0 ms | 70 MB/s |
 | Save uncompressed | 0.59 ms | 188 MB/s |
 | Save compressed | 6.9 ms | 11.5 MB/s |
-| Save compressed and AES-256 encrypted | 27 ms | 3.4 MB/s |
+| Save compressed and AES-256 encrypted | 6.3 ms | 11 MB/s |
 | Merge two 200-page documents | 0.92 ms | 172 MB/s |
 | Recover a file with a destroyed xref | 1.0 ms | 111 MB/s |
 
 AES-256 numbers are dominated by the deliberately slow password hash the
 standard mandates (revision 6, tens of thousands of AES rounds), not by the
-data size; encrypting a 50 MB file costs about the same extra 20 ms.
+data size; encrypting a 50 MB file costs about the same extra 2 ms.
 
 A local corpus of 452 real PDFs (211 MB, dozens of producers) loads,
 re-saves compressed, and reloads in 11.5 seconds total, with output 86% of

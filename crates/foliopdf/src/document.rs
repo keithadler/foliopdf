@@ -1387,13 +1387,13 @@ impl Document {
             Some(b) => b,
             None => {
                 let mut b = vec![0u8; 16];
-                getrandom::getrandom(&mut b)
+                getrandom::fill(&mut b)
                     .map_err(|e| Error::Malformed(format!("random source unavailable: {e}")))?;
                 b
             }
         };
         let mut id1 = vec![0u8; 16];
-        getrandom::getrandom(&mut id1)
+        getrandom::fill(&mut id1)
             .map_err(|e| Error::Malformed(format!("random source unavailable: {e}")))?;
         self.trailer.set(
             "ID",

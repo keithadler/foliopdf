@@ -7,10 +7,10 @@ thread, 200-page text document (115 KB uncompressed, 81 KB compressed).
 |---|---|---|
 | Load (xref table) | 0.47 ms | 235 MB/s |
 | Load (object streams) | 0.54 ms | 146 MB/s |
-| Load and decrypt AES-256 | 6.8 ms | 13 MB/s |
+| Load and decrypt AES-256 | 1.0 ms | 70 MB/s |
 | Save uncompressed | 0.59 ms | 188 MB/s |
 | Save compressed (level 6) | 6.9 ms | 11.5 MB/s |
-| Save compressed and encrypted (AES-256) | 27 ms | 3.4 MB/s |
+| Save compressed and encrypted (AES-256) | 6.3 ms | 11 MB/s |
 | Merge two 200-page documents | 0.92 ms | 172 MB/s |
 | Recover a file with a destroyed xref | 1.0 ms | 111 MB/s |
 
@@ -30,7 +30,7 @@ Corpus: 452 real PDFs, 211 MB, load + compress + reload in 11.5 s (about
 - **AES-256 (revision 6)** requires a password hash of at least 64 rounds,
   each round AES-encrypting 64 copies of the password material. That is
   ~5 ms per hash and the writer computes four (user, owner, and the two
-  intermediate keys), so encrypting costs ~20 ms regardless of file size.
+  intermediate keys), so encrypting costs ~2 ms with hardware AES regardless of file size.
   Opening costs one or two hashes. This is a property of the standard, not
   the implementation, and it is what makes brute-forcing passwords slow.
 - **Deduplication** hashes the serialised form of every stream and font

@@ -127,7 +127,7 @@ cycle-guarded, and truncated Flate streams yield what could be recovered.
 |---|---|
 | `miniz_oxide` | Flate (pure Rust, `no_std`-friendly, fast) |
 | `md-5`, `sha2`, `aes`, `cbc` | RustCrypto primitives for the security handler |
-| `getrandom` | OS or browser randomness (`js` feature for wasm) |
+| `getrandom` | OS or browser randomness (`wasm_js` feature for wasm) |
 | `serde`, `serde_json` | Presets and option structs |
 | `thiserror` | Error type derivation |
 

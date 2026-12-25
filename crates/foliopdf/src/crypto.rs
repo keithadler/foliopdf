@@ -9,7 +9,7 @@
 //! opens; pick RC4 or AES-128 only when a legacy consumer requires it.
 
 use aes::cipher::block_padding::{NoPadding, Pkcs7};
-use aes::cipher::{BlockDecryptMut, BlockEncrypt, BlockEncryptMut, KeyInit, KeyIvInit};
+use aes::cipher::{BlockCipherEncrypt, BlockModeDecrypt, BlockModeEncrypt, KeyInit, KeyIvInit};
 use md5::{Digest, Md5};
 use serde::{Deserialize, Serialize};
 use sha2::{Sha256, Sha384, Sha512};
@@ -465,13 +465,13 @@ impl SecurityHandler {
                         out.extend(
                             Aes128CbcEnc::new_from_slices(&key, &iv)
                                 .unwrap()
-                                .encrypt_padded_vec_mut::<Pkcs7>(data),
+                                .encrypt_padded_vec::<Pkcs7>(data),
                         );
                     } else {
                         out.extend(
                             Aes256CbcEnc::new_from_slices(&key, &iv)
                                 .unwrap()
-                                .encrypt_padded_vec_mut::<Pkcs7>(data),
+                                .encrypt_padded_vec::<Pkcs7>(data),
                         );
                     }
                     Ok(out)
@@ -484,11 +484,11 @@ impl SecurityHandler {
                     let res = if cipher == Cipher::AesV2 {
                         Aes128CbcDec::new_from_slices(&key, iv)
                             .unwrap()
-                            .decrypt_padded_vec_mut::<Pkcs7>(body)
+                            .decrypt_padded_vec::<Pkcs7>(body)
                     } else {
                         Aes256CbcDec::new_from_slices(&key, iv)
                             .unwrap()
-                            .decrypt_padded_vec_mut::<Pkcs7>(body)
+                            .decrypt_padded_vec::<Pkcs7>(body)
                     };
                     match res {
                         Ok(v) => Ok(v),
@@ -498,11 +498,11 @@ impl SecurityHandler {
                             if cipher == Cipher::AesV2 {
                                 let _ = Aes128CbcDec::new_from_slices(&key, iv)
                                     .unwrap()
-                                    .decrypt_padded_mut::<NoPadding>(&mut buf);
+                                    .decrypt_padded::<NoPadding>(&mut buf);
                             } else {
                                 let _ = Aes256CbcDec::new_from_slices(&key, iv)
                                     .unwrap()
-                                    .decrypt_padded_mut::<NoPadding>(&mut buf);
+                                    .decrypt_padded::<NoPadding>(&mut buf);
                             }
                             Ok(buf)
                         }
@@ -584,8 +584,7 @@ impl SecurityHandler {
 }
 
 fn random(buf: &mut [u8]) -> Result<()> {
-    getrandom::getrandom(buf)
-        .map_err(|e| Error::Malformed(format!("random source unavailable: {e}")))
+    getrandom::fill(buf).map_err(|e| Error::Malformed(format!("random source unavailable: {e}")))
 }
 
 /// RC4 stream cipher (symmetric).
@@ -774,7 +773,7 @@ fn hash_2b(pw: &[u8], salt: &[u8], udata: &[u8]) -> Vec<u8> {
         }
         let e = Aes128CbcEnc::new_from_slices(&k[..16], &k[16..32])
             .unwrap()
-            .encrypt_padded_vec_mut::<NoPadding>(&k1);
+            .encrypt_padded_vec::<NoPadding>(&k1);
         let m: u32 = e[..16].iter().map(|&b| b as u32).sum::<u32>() % 3;
         k = match m {
             0 => Sha256::digest(&e).to_vec(),
@@ -827,21 +826,20 @@ fn authenticate_r6(
 fn aes256_cbc_nopad_encrypt(key: &[u8], iv: &[u8; 16], data: &[u8]) -> Vec<u8> {
     Aes256CbcEnc::new_from_slices(key, iv)
         .unwrap()
-        .encrypt_padded_vec_mut::<NoPadding>(data)
+        .encrypt_padded_vec::<NoPadding>(data)
 }
 
 fn aes256_cbc_nopad_decrypt(key: &[u8], iv: &[u8; 16], data: &[u8]) -> Vec<u8> {
     let mut buf = data.to_vec();
     let _ = Aes256CbcDec::new_from_slices(key, iv)
         .unwrap()
-        .decrypt_padded_mut::<NoPadding>(&mut buf);
+        .decrypt_padded::<NoPadding>(&mut buf);
     buf
 }
 
 fn aes256_ecb_encrypt_block(key: &[u8], block: &[u8; 16]) -> [u8; 16] {
-    use aes::cipher::generic_array::GenericArray;
     let c = aes::Aes256::new_from_slice(key).unwrap();
-    let mut b = GenericArray::clone_from_slice(block);
+    let mut b = aes::Block::from(*block);
     c.encrypt_block(&mut b);
     b.into()
 }

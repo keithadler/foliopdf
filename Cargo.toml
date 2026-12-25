@@ -5,7 +5,7 @@ members = ["crates/foliopdf", "crates/foliopdf-wasm", "crates/foliopdf-cli"]
 [workspace.package]
 version = "1.0.0"
 edition = "2021"
-rust-version = "1.75"
+rust-version = "1.89"
 license = "MIT"
 authors = ["Keith Adler <keith.adler@icloud.com>"]
 repository = "https://github.com/keithadler/foliopdf"
@@ -15,12 +15,12 @@ categories = ["parser-implementations", "encoding", "wasm"]
 
 [workspace.dependencies]
 foliopdf = { path = "crates/foliopdf", version = "1.0.0" }
-miniz_oxide = "0.8"
-md-5 = "0.10"
-sha2 = "0.10"
-aes = "0.8"
-cbc = { version = "0.1", features = ["alloc"] }
-getrandom = { version = "0.2", features = ["js"] }
+miniz_oxide = "0.9"
+md-5 = "0.11"
+sha2 = "0.11"
+aes = "0.9"
+cbc = { version = "0.2", features = ["alloc"] }
+getrandom = { version = "0.4", features = ["wasm_js"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = "2"

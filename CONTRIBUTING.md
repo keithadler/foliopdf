@@ -38,7 +38,7 @@ reports failures. Nothing is written back.
   thing is for, not what its signature already says.
 - **Format and lint.** `cargo fmt --all` and
   `cargo clippy --workspace --all-targets -- -D warnings` must pass; CI
-  enforces both plus the 1.75 minimum Rust version.
+  enforces both plus the 1.89 minimum Rust version.
 
 ## Adding a batch step
 
