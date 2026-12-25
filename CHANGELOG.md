@@ -6,6 +6,12 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+### Changed
+- Web app: text recognition uses Tesseract.js 7.0.0 (was 5.1.1) and page
+  rendering uses pdf.js 6.5.438 (was 6.3.289).
+- Updated Rust dependencies within their current major versions, and the
+  GitHub Actions used for CI, Pages and releases.
+
 ## [1.0.0] - 2026-09-04
 
 Version 1.0: a complete replacement for the everyday PDF desktop app. The

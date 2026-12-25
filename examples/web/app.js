@@ -9,7 +9,7 @@ let ocrFile = "", ocrPage = 0;
 let tessPromise = null;
 /** Tesseract.js (Apache-2.0) is fetched on first use; the engine itself never depends on it. */
 function loadTesseract() {
-  if (!tessPromise) tessPromise = import("https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.esm.min.js").then((m) => m.default || m).catch((e) => { tessPromise = null; throw new Error("The text recognition engine couldn't be downloaded. Check your connection once; after that it works offline. (" + (e.message || e) + ")"); });
+  if (!tessPromise) tessPromise = import("https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/tesseract.esm.min.js").then((m) => m.default || m).catch((e) => { tessPromise = null; throw new Error("The text recognition engine couldn't be downloaded. Check your connection once; after that it works offline. (" + (e.message || e) + ")"); });
   return tessPromise;
 }
 /** Word-level diff: [["=", text] | ["-", text] | ["+", text]] using an LCS over words. */
@@ -911,8 +911,9 @@ const STAGES = {
                 const page = await pdf.getPage(p + 1); const scale = o.dpi / 72; const vp = page.getViewport({ scale });
                 const cv = el("canvas", { width: Math.ceil(vp.width), height: Math.ceil(vp.height) });
                 await page.render({ canvasContext: cv.getContext("2d", { alpha: false }), viewport: vp, background: "#ffffff", annotationMode: 0 }).promise; page.cleanup();
-                const r = await worker.recognize(cv);
-                const ws = (r.data.words || []).filter((w) => w.text && w.text.trim() && w.confidence > 30).map((w) => ({ text: w.text, rect: { x0: w.bbox.x0 / scale, y0: w.bbox.y0 / scale, x1: w.bbox.x1 / scale, y1: w.bbox.y1 / scale } }));
+                const r = await worker.recognize(cv, {}, { text: false, blocks: true });
+                const found = (r.data.blocks || []).flatMap((b) => b.paragraphs).flatMap((g) => g.lines).flatMap((l) => l.words);
+                const ws = found.filter((w) => w.text && w.text.trim() && w.confidence > 30).map((w) => ({ text: w.text, rect: { x0: w.bbox.x0 / scale, y0: w.bbox.y0 / scale, x1: w.bbox.x1 / scale, y1: w.bbox.y1 / scale } }));
                 if (ws.length) { words += doc.addTextLayer(p, ws); done++; }
                 await sleep(0);
               }

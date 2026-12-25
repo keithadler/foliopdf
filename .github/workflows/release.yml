@@ -20,7 +20,7 @@ jobs:
           - { os: macos-latest,   target: x86_64-apple-darwin,       bin: folio }
           - { os: windows-latest, target: x86_64-pc-windows-msvc,    bin: folio.exe }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: ${{ matrix.target }}
@@ -36,7 +36,7 @@ jobs:
           cp target/${{ matrix.target }}/release/${{ matrix.bin }} dist/
           cp LICENSE README.md dist/
           cd dist && tar czf ../folio-${{ github.ref_name }}-${{ matrix.target }}.tar.gz *
-      - uses: softprops/action-gh-release@v2
+      - uses: softprops/action-gh-release@v3
         with:
           files: folio-*.tar.gz
 
@@ -44,11 +44,11 @@ jobs:
     name: npm package
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: wasm32-unknown-unknown
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           registry-url: https://registry.npmjs.org
@@ -70,7 +70,7 @@ jobs:
     name: crates.io
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
       - name: Publish to crates.io (needs the CARGO_TOKEN secret)
         if: env.CARGO_TOKEN != ''

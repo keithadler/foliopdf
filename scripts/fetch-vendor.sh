@@ -3,7 +3,7 @@
 # thumbnails in the web app. The PDF engine itself never depends on it.
 set -eu
 cd "$(dirname "$0")/.."
-VERSION="${PDFJS_VERSION:-6.3.289}"
+VERSION="${PDFJS_VERSION:-6.5.438}"
 OUT=examples/web/vendor
 mkdir -p "$OUT" tmp-vendor
 curl -sSL "https://registry.npmjs.org/pdfjs-dist/-/pdfjs-dist-$VERSION.tgz" | tar xz -C tmp-vendor
